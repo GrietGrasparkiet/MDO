@@ -132,7 +132,8 @@ tr:last-child td{border-bottom:0}
 .rec span{font-weight:600}
 h2{font-size:28px;margin:26px 0 4px}
 .lead{color:var(--mute);margin:0 0 14px;max-width:70ch}
-.form{display:grid;gap:16px;max-width:760px}
+.form{display:grid;gap:16px;max-width:1040px}
+.form>label,.form>.two{max-width:760px}
 .form label{display:grid;gap:4px;font-weight:600;font-size:15px}
 .form input[type=text],.form select,.form textarea{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:10px 12px;font-size:16px;min-height:44px;font-weight:400}
 .names{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
@@ -143,6 +144,10 @@ h2{font-size:28px;margin:26px 0 4px}
 .btn.red{background:var(--red);color:#fff}.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .check{display:flex!important;gap:10px;align-items:center}
 .check input{width:22px;height:22px}
+.two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.form input[type=number]{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:10px 12px;font-size:16px;min-height:44px;font-weight:400;max-width:160px}
+.danger{border:1px solid var(--red);border-radius:12px;padding:12px 16px}
+.acts2{margin-top:8px}
 .draw{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:8px 0 0}
 .drawmsg{margin:6px 0 0;color:var(--red);font-size:14px;font-weight:600;min-height:0}.drawmsg:empty{display:none}
 .names input.drawn{animation:dr .5s}@keyframes dr{0%{background:var(--red);color:#fff}100%{}}
@@ -159,7 +164,7 @@ h2{font-size:28px;margin:26px 0 4px}
 .sh{max-width:760px;margin:0 auto;padding:12px 14px 28px}
 .shh{display:flex;align-items:center;gap:10px;justify-content:space-between}
 .shh p{margin:0;color:#b8bcb7;font-size:14px}
-.x{width:44px;height:44px;border-radius:50%;border:1px solid #333;background:#161616;color:#fff;font-size:22px;line-height:1}
+.x{display:grid;place-items:center;padding:0;width:44px;height:44px;border-radius:50%;border:1px solid #333;background:#161616;color:#fff;font-size:22px;line-height:1}
 .board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:12px 0}
 .side{background:#161616;border:2px solid #222;border-radius:14px;padding:12px 12px 10px;position:relative}
 .side.act{border-color:#e5383e;background:#1c1414}
@@ -224,7 +229,7 @@ h2{font-size:28px;margin:26px 0 4px}
 .lb .bh{border-color:var(--red)}
 .bh b{display:block;font-family:Oswald,sans-serif;font-size:17px;font-weight:600}
 .bh span{font-size:13px;color:var(--mute)}
-.bms{display:flex;flex-direction:column;justify-content:space-around;height:600px;position:relative;z-index:1}
+.bms{display:flex;flex-direction:column;justify-content:space-around;height:var(--bh,600px);position:relative;z-index:1}
 .bc{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:3px 8px 3px;font-size:14px;position:relative}
 .bc .bn{position:absolute;left:2px;top:-15px;font-size:11px;line-height:1;color:var(--mute)}
 .bc.on{border-color:var(--live);box-shadow:0 0 0 1px var(--live)}
@@ -263,6 +268,8 @@ body.tv .btool{margin-top:8px}
 
 <script>
 {
+const SPK='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const SPKX='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const LK='<svg class="lki" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7h1zm2 0h4V5a2 2 0 0 0-4 0v2z" fill="currentColor"/></svg>';
 /* ---------- Toernooistructuur (24 spelers, dubbel afvalsysteem) ---------- */
 const FM={
@@ -274,33 +281,69 @@ const FM={
   f:{s:501,l:3,t:'Best of 5 · 501'},
   g:{s:501,l:3,sets:2,t:'Best of 3 sets (set = best of 5) · 501'}
 };
-const ROUNDS=[
-  ['W1','Winnaarsbracket · ronde 1','a',1,'1:s17-s16 2:s9-s24 3:s21-s12 4:s13-s20 5:s19-s14 6:s11-s22 7:s23-s10 8:s15-s18'],
-  ['W2','Winnaarsbracket · ronde 2','a',1,'9:s1-w1 10:w2-s8 11:s5-w3 12:w4-s4 13:s3-w5 14:w6-s6 15:s7-w7 16:w8-s2'],
-  ['L1','Verliezersbracket · ronde 1','a',1,'17:l16-l1 18:l15-l2 19:l14-l3 20:l13-l4 21:l12-l5 22:l11-l6 23:l10-l7 24:l9-l8'],
-  ['L2','Verliezersbracket · ronde 2','a',1,'25:w17-w18 26:w19-w20 27:w21-w22 28:w23-w24'],
-  ['W3','Winnaarsbracket · kwartfinale','b',1,'29:w9-w10 30:w11-w12 31:w13-w14 32:w15-w16'],
-  ['L3','Verliezersbracket · ronde 3','b',1,'33:w25-l30 34:w26-l29 35:w27-l32 36:w28-l31'],
-  ['W4','Winnaarsbracket · halve finale','c',2,'37:w29-w30 38:w31-w32'],
-  ['L4','Verliezersbracket · ronde 4','d',2,'39:w33-w34 40:w35-w36'],
-  ['L5','Verliezersbracket · ronde 5','e',2,'41:l38-w39 42:l37-w40'],
-  ['W5','Winnaarsfinale','f',2,'43:w37-w38'],
-  ['L6','Verliezersbracket · halve finale','c',2,'44:w41-w42'],
-  ['L7','Verliezersfinale','f',2,'45:l43-w44'],
-  ['F','Finale','g',3,'46:w43-w45']
-].map(([id,name,f,day,m])=>({id,name,f,day,m:m.split(' ').map(x=>{const[n,p]=x.split(':');const[a,b]=p.split('-');return{n:+n,a,b}})}));
+/* Bracketgenerator: dubbel afvalsysteem voor 4–64 spelers. Byes voor de hoogst geplaatste spelers. */
+let ROUNDS=[],MT={},RB={},NM=0,NP=0,PLACE={},BYES=0,curN=0;
+function build(N){
+  let P=2;while(P<N)P*=2;
+  let order=[1];while(order.length<P){const n=order.length*2+1;order=order.flatMap(x=>[x,n-x])}
+  const raw=[];let id=0;
+  const mk=(br,rnd,a,b)=>{if(!a&&!b)return{win:null,lose:null};if(!a||!b)return{win:a||b,lose:null};const m={i:++id,br,rnd,a,b};raw.push(m);return{win:{k:'w',m},lose:{k:'l',m}}};
+  let ent=order.map(v=>v<=N?{k:'s',v}:null);const RW=Math.log2(P),wLos=[];
+  for(let r=1;r<=RW;r++){const res=[],los=[];for(let i=0;i<ent.length;i+=2){const o=mk('W',r,ent[i],ent[i+1]);res.push(o.win);los.push(o.lose)}wLos.push(los);ent=res}
+  const wChamp=ent[0];let lb=wLos[0],lr=1;
+  if(lb.length>1){const res=[];for(let i=0;i<lb.length;i+=2)res.push(mk('L',lr,lb[i],lb[i+1]).win);lb=res;lr++}
+  for(let r=2;r<=RW;r++){
+    let d=wLos[r-1].slice();
+    if(r%2===0)d.reverse();else if(d.length>1){const e=[];for(let i=0;i<d.length;i+=2)e.push(d[i+1],d[i]);d=e}
+    let res=[];for(let i=0;i<lb.length;i++)res.push(mk('L',lr,d[i],lb[i]).win);lb=res;lr++;
+    if(lb.length>1){res=[];for(let i=0;i<lb.length;i+=2)res.push(mk('L',lr,lb[i],lb[i+1]).win);lb=res;lr++}
+  }
+  mk('F',1,wChamp,lb[0]);
+  /* rondes groeperen, lege rondes weglaten, opnieuw nummeren */
+  const key=m=>m.br+m.rnd,groups={};raw.forEach(m=>(groups[key(m)]=groups[key(m)]||[]).push(m));
+  const num=k=>+k.slice(1);
+  const ws=Object.keys(groups).filter(k=>k[0]==='W').sort((a,b)=>num(a)-num(b));
+  const ls=Object.keys(groups).filter(k=>k[0]==='L').sort((a,b)=>num(a)-num(b));
+  const rid={F1:'F'};ws.forEach((k,i)=>rid[k]='W'+(i+1));ls.forEach((k,i)=>rid[k]='L'+(i+1));
+  /* speelvolgorde: een ronde kan beginnen zodra alle bronrondes klaar zijn; de verliezersbracket gaat voor */
+  const srcR=k=>new Set(groups[k].flatMap(m=>[m.a,m.b]).filter(x=>x.k!=='s').map(x=>key(x.m)));
+  const done=new Set(),seq=[],all=[...ws,...ls,'F1'];
+  while(seq.length<all.length){
+    const ok=all.filter(k=>!done.has(k)&&[...srcR(k)].every(x=>done.has(x)));
+    const pick=ok.find(k=>k[0]==='L')||ok.find(k=>k[0]==='W')||ok[0];done.add(pick);seq.push(pick);
+  }
+  let n=0;seq.forEach(k=>groups[k].forEach(m=>m.n=++n));
+  const src=x=>x.k==='s'?'s'+x.v:(x.k==='w'?'w':'l')+x.m.n;
+  const nw=ws.length,nl=ls.length;
+  const wName=i=>i===nw?'Winnaarsfinale':i===nw-1?'Halve finale':i===nw-2?'Kwartfinale':'Ronde '+i;
+  const lName=i=>i===nl?'Verliezersfinale':i===nl-1&&nl>2?'Halve finale':'Ronde '+i;
+  const wF=i=>i===nw?'f':i===nw-1?'c':i===nw-2?'b':'a';
+  const lF=i=>i===nl?'f':i===nl-1?'c':i===nl-2?'e':i===nl-3?'d':i===nl-4?'b':'a';
+  ROUNDS=seq.map(k=>{
+    const id=rid[k],i=num(id)||0,br=id[0];
+    const short=br==='W'?wName(i):br==='L'?lName(i):'Finale',f=br==='W'?wF(i):br==='L'?lF(i):'g';
+    const name=br==='F'?'Finale':/^(Winnaars|Verliezers)finale$/.test(short)?short:(br==='W'?'Winnaarsbracket · ':'Verliezersbracket · ')+short.toLowerCase();
+    return{id,br,short,name,f,day:f==='a'||f==='b'?1:br==='F'?3:2,m:groups[k].map(m=>({n:m.n,a:src(m.a),b:src(m.b)}))};
+  });
+  MT={};RB={};ROUNDS.forEach(r=>{RB[r.id]=r;r.m.forEach(m=>{m.r=r;Object.defineProperty(m,'f',{get:()=>fmt(r)});MT[m.n]=m})});
+  NM=n;NP=N;BYES=P-N;curN=N;
+  /* eindplaatsen per verliezersronde */
+  PLACE={F:'2'};let cum=2;
+  for(let i=nl;i>=1;i--){const k=RB['L'+i].m.length;PLACE['L'+i]=k===1?String(cum+1):(cum+1)+'–'+(cum+k);cum+=k}
+}
+const npOf=()=>Math.max(4,Math.min(64,+(SET?.np)||24));
+function ensure(){if(curN!==npOf())build(npOf())}
+
 const DEF={a:{s:301,bo:1,sb:0,out:'d10',tm:5,tx:7},b:{s:501,bo:1,sb:0,out:'d10',tm:5,tx:7},c:{s:501,bo:3,sb:0,tm:15},d:{s:301,bo:3,sb:0,tm:15},e:{s:301,bo:5,sb:0,tm:15},f:{s:501,bo:5,sb:0,tm:15},g:{s:501,bo:5,sb:3,tm:0}};
 const PERIODS0=['Woensdag t/m maandag','Dinsdag en woensdag','Donderdag'];
 const REFS0=['Willem','Bert','Wietze','Benny','John','Jesper'];
-const periods=()=>{const p=(SET?.periods||PERIODS0).map(x=>String(x||'').trim());return p.some(Boolean)?p:PERIODS0};
-const pLabel=i=>periods()[i-1]||('Speelperiode '+i);
+const periods=()=>{const p=Array.isArray(SET?.periods)?SET.periods.map(x=>String(x||'').trim()):PERIODS0;return p.length?p:PERIODS0};
+const pLabel=i=>periods()[i-1]||('Dag '+i);
 const refs=()=>Array.isArray(SET?.refs)?SET.refs.filter(Boolean):REFS0;
 const RC=r=>{const c=Object.assign({out:'d',tm:0,tx:0,day:+(SET?.days?.[r.id]??r.day)},DEF[r.f],SET?.rounds?.[r.id]||{});c.s=+c.s;c.bo=+c.bo;c.tm=+c.tm||0;c.tx=+c.tx||0;c.sb=+c.sb;c.day=+c.day;return c};
 function fmt(r){const c=RC(r),f={s:c.s,l:Math.ceil(c.bo/2),sets:c.sb?Math.ceil(c.sb/2):0,dbl:c.out!=='s',sw:c.out==='d10'?10:0,tm:c.tm,tx:c.tx};
   f.t=(c.sb?`Best of ${c.sb} sets (set = best of ${c.bo})`:c.bo===1?'1 leg':`Best of ${c.bo} legs`)+` · ${c.s} · ${f.sw?'double-out (na 10 beurten single)':f.dbl?'double-out':'single-out'}`;return f}
-const MT={};ROUNDS.forEach(r=>r.m.forEach(m=>{m.r=r;Object.defineProperty(m,'f',{get:()=>fmt(r)});MT[m.n]=m}));
-const NM=46,NP=24;
-const PLACE={L1:'17–24',L2:'13–16',L3:'9–12',L4:'7–8',L5:'5–6',L6:'4',L7:'3',F:'2'};
+
 const BAD=[179,178,176,175,173,172,169,166,163];
 
 /* ---------- Uitgooitabel (double-out) ---------- */
@@ -323,7 +366,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const f1=x=>isFinite(x)?x.toFixed(1).replace('.',','):'–';
 const nameOf=i=>(SET?.players?.[i]||'').trim()||('Speler '+(i+1));
 const dayOf=r=>RC(r).day;
-const nDays=()=>Math.max(...ROUNDS.map(dayOf));
+const nDays=()=>Math.max(periods().length,...ROUNDS.map(dayOf));
 
 /* dartbord-logo */
 (()=>{let g='';for(let i=0;i<20;i++){const a=i*18-9,b=a+18,R=v=>v*Math.PI/180,p=(r,t)=>`${50+r*Math.sin(R(t))} ${50-r*Math.cos(R(t))}`;const c=i%2?'#efe6d0':'#1a1a1a',c2=i%2?'#1b8a4e':'#e5383e';g+=`<path d="M50 50L${p(44,a)}A44 44 0 0 1 ${p(44,b)}Z" fill="${c}"/><path d="M${p(44,a)}A44 44 0 0 1 ${p(44,b)}L${p(40,b)}A40 40 0 0 0 ${p(40,a)}Z" fill="${c2}"/><path d="M${p(28,a)}A28 28 0 0 1 ${p(28,b)}L${p(25,b)}A25 25 0 0 0 ${p(25,a)}Z" fill="${c2}"/>`}$('sl').innerHTML=g})();
@@ -345,7 +388,7 @@ function who(src){
   const p=[who(MT[n].a),who(MT[n].b)];
   return k==='w'?p[t.winner]:p[1-t.winner];
 }
-function compute(){for(let n=1;n<=NM;n++)T[n]=tally(MT[n],M[n])}
+function compute(){for(const k of Object.keys(T))delete T[k];for(let n=1;n<=NM;n++)T[n]=tally(MT[n],M[n])}
 const players=m=>[who(m.a),who(m.b)];
 const hint=s=>s[0]==='s'?'':(s[0]==='w'?'Winnaar #':'Verliezer #')+s.slice(1);
 const rem=(m,L,p)=>m.f.s-L.v.filter(v=>v.p===p).reduce((a,v)=>a+v.s,0);
@@ -430,8 +473,6 @@ function vSchema(){
 }
 
 /* ---------- Weergave: bracket ---------- */
-const SHORT={W1:'Ronde 1',W2:'Ronde 2',W3:'Kwartfinale',W4:'Halve finale',W5:'Winnaarsfinale',F:'Finale',L1:'Ronde 1',L2:'Ronde 2',L3:'Ronde 3',L4:'Ronde 4',L5:'Ronde 5',L6:'Halve finale',L7:'Verliezersfinale'};
-const RB={};ROUNDS.forEach(r=>RB[r.id]=r);
 function bcard(m){
   const t=T[m.n],pp=players(m),known=pp[0]!=null&&pp[1]!=null;
   const cls=t.st==='done'?'done':t.st==='live'?'on':known?'':'wait';
@@ -442,16 +483,19 @@ function bcard(m){
   return`<button class="bc ${cls}" data-m="${m.n}" id="bc${m.n}"><span class="bn">${m.n}</span>${row(0)}${row(1)}</button>`;
 }
 function bcol(id){const r=RB[id],c=RC(r);
-  return`<div><div class="bh"><b>${SHORT[id]}</b><span>${c.sb?'Best of '+c.sb+' sets':c.bo===1?'1 leg':'Best of '+c.bo} · ${c.s}${c.out==='s'?' · single-out':''}</span></div><div class="bms">${r.m.map(bcard).join('')}</div></div>`}
+  return`<div><div class="bh"><b>${RB[id].short}</b><span>${c.sb?'Best of '+c.sb+' sets':c.bo===1?'1 leg':'Best of '+c.bo} · ${c.s}${c.out==='s'?' · single-out':''}</span></div><div class="bms">${r.m.map(bcard).join('')}</div></div>`}
+const wIds=()=>ROUNDS.filter(r=>r.br==='W').map(r=>r.id).sort((a,b)=>+a.slice(1)-+b.slice(1)).concat('F');
+const lIds=()=>ROUNDS.filter(r=>r.br==='L').map(r=>r.id).sort((a,b)=>+a.slice(1)-+b.slice(1));
+const bh=ids=>Math.max(160,Math.max(...ids.map(i=>RB[i].m.length))*74);
 function vBracket(){
   const tv=document.body.classList.contains('tv');
   $('v-bracket').innerHTML=`<div class="btool"><p>Tik op een wedstrijd om hem te bekijken of te scoren. Het bracket werkt live bij.</p><button class="btn ghost" data-tv>${tv?'Schermvullend sluiten':'Schermvullend (tv)'}</button></div>
-  <section class="bsec"><h2><i></i>Winnaarsbracket</h2><div class="scroll"><div class="bgrid" id="gW">${['W1','W2','W3','W4','W5','F'].map(bcol).join('')}<svg aria-hidden="true"></svg></div></div></section>
-  <section class="bsec lb"><h2><i></i>Verliezersbracket</h2><div class="scroll"><div class="bgrid" id="gL">${['L1','L2','L3','L4','L5','L6','L7'].map(bcol).join('')}<svg aria-hidden="true"></svg></div></div></section>`;
+  <section class="bsec"><h2><i></i>Winnaarsbracket</h2><div class="scroll"><div class="bgrid" id="gW" style="--bh:${bh(wIds())}px">${wIds().map(bcol).join('')}<svg aria-hidden="true"></svg></div></div></section>
+  <section class="bsec lb"><h2><i></i>Verliezersbracket</h2><div class="scroll"><div class="bgrid" id="gL" style="--bh:${bh(lIds())}px">${lIds().map(bcol).join('')}<svg aria-hidden="true"></svg></div></div></section>`;
   requestAnimationFrame(lines);
 }
 function lines(){
-  for(const [gid,ids] of [['gW',['W1','W2','W3','W4','W5','F']],['gL',['L1','L2','L3','L4','L5','L6','L7']]]){
+  for(const [gid,ids] of [['gW',wIds()],['gL',lIds()]]){
     const g=$(gid);if(!g)continue;const G=g.getBoundingClientRect(),inG=new Set(ids.flatMap(i=>RB[i].m.map(m=>m.n)));let d='';
     for(const id of ids)for(const m of RB[id].m)for(const src of [m.a,m.b]){
       const n=+src.slice(1);if(src[0]!=='w'||!inG.has(n))continue;
@@ -498,22 +542,71 @@ function vBeheer(){
   if((MODE==='sb'&&!canAdmin)||(MODE!=='sb'&&canAdmin&&!unlocked&&PWH)){$('v-beheer').innerHTML=`<h2>Beheer</h2><p class="lead">${MODE==='sb'?'Log in als organisator om spelers en instellingen te wijzigen.':'Beheer is beveiligd met een wachtwoord.'}</p><form class="lockbox" id="lockf"><label for="lki2"><b>Wachtwoord</b></label><input type="password" id="lki2" autocomplete="current-password"><div class="err" id="lke" style="color:var(--red);font-weight:600;min-height:22px"></div><button class="btn red" type="submit">Ontgrendelen</button></form>`;return}
   if(!canAdmin){$('v-beheer').innerHTML='<h2>Beheer</h2><p class="lead">Alleen de organisator kan spelers en instellingen wijzigen.</p>';return}
   const p=SET?.players||[];
-  $('v-beheer').innerHTML=`<h2>Beheer</h2><p class="lead">Vul hier de spelers in op volgorde van plaatsing. De nummers 1 t/m 8 krijgen een bye en stromen pas in ronde 2 in. ${MODE==='sb'?'Iedereen met de link kijkt live mee. Wie scoort, logt in als <b>Scorer</b> (knop rechtsboven).':'Spelers die zelf hun wedstrijd willen bijhouden, moeten de pagina met de rechten <b>Bijdrager</b> gedeeld krijgen; met alleen kijkrechten zien ze wel alles live, maar kunnen ze niet scoren.'}</p>
+  $('v-beheer').innerHTML=`<h2>Beheer</h2><p class="lead">Vul hier de spelers in op volgorde van plaatsing. ${BYES?`De nummers 1 t/m ${BYES} krijgen een bye en stromen pas in ronde 2 in. `:''}${MODE==='sb'?'Iedereen met de link kijkt live mee. Wie scoort, logt in als <b>Scorer</b> (knop rechtsboven).':'Spelers die zelf hun wedstrijd willen bijhouden, moeten de pagina met de rechten <b>Bijdrager</b> gedeeld krijgen; met alleen kijkrechten zien ze wel alles live, maar kunnen ze niet scoren.'}</p>
   <form class="form" id="setf">
     <label>Naam van het toernooi<input type="text" name="name" value="${esc(SET?.name||'MDO 2026')}" maxlength="60"></label>
+    <div class="two"><label>Aantal spelers<input type="number" name="np" id="npIn" min="4" max="64" value="${NP}" ${played()?'disabled':''}></label><label>Aantal speeldagen<input type="number" name="nd" id="ndIn" min="1" max="14" value="${periods().length}"></label></div>
+    <p class="lead" style="margin:-6px 0 0;font-size:14px">${played()?'Het aantal spelers kan niet meer veranderen nu er wedstrijden gespeeld zijn. Wis eerst alle uitslagen (onderaan) als je opnieuw wilt beginnen.':'Bij een ander aantal spelers worden schema en bracket opnieuw opgebouwd, met de standaard speelvorm per ronde. Controleer die daarna even.'}</p>
     <div><b>Spelers (plaatsing)</b>
-    <div class="draw"><button class="btn red" type="button" data-draw="go">Loting</button><label class="check"><input type="checkbox" id="drawFix" ${drawFix?'checked':''}> Plaats 1 t/m 8 vastzetten (bye)</label><button class="btn ghost" type="button" data-draw="undo" ${drawPrev?'':'disabled'}>Loting terugdraaien</button></div>
+    <div class="draw"><button class="btn red" type="button" data-draw="go">Loting</button><label class="check" id="drawFixL" ${BYES?'':'hidden'}><input type="checkbox" id="drawFix" ${drawFix?'checked':''}> Plaats 1 t/m <span id="byeN">${BYES}</span> vastzetten (bye)</label><button class="btn ghost" type="button" data-draw="undo" ${drawPrev?'':'disabled'}>Loting terugdraaien</button></div>
     <p class="drawmsg" id="drawmsg">${Object.values(T).some(t=>t.st!=='none')?'Let op: er zijn al wedstrijden gespeeld. Een nieuwe loting verandert wie in die wedstrijden stond.':''}</p>
-    <div class="names" id="pnames" style="margin-top:8px">${Array.from({length:NP},(_,i)=>`<label><span>${i+1}</span><input type="text" name="p${i}" value="${esc(p[i]||'')}" placeholder="Speler ${i+1}" maxlength="40"></label>`).join('')}</div></div>
-    <div><b>Speelperiodes</b><p class="lead" style="margin:4px 0 8px;font-size:15px">Geef elke periode een naam; per ronde kies je hieronder in welke periode hij gespeeld wordt.</p><div class="names">${[0,1,2,3,4].map(i=>`<label><span>${i+1}</span><input type="text" name="per${i}" value="${esc((SET?.periods||PERIODS0)[i]||'')}" maxlength="40"></label>`).join('')}</div></div>
+    <div class="names" id="pnames" style="margin-top:8px">${pInputs(NP,p)}</div></div>
+    <div><b>Speeldagen</b><p class="lead" style="margin:4px 0 8px;font-size:15px">Geef elke speeldag een naam (bijvoorbeeld “Woensdag 9 december” of “Woensdag t/m maandag”). Per ronde kies je hieronder op welke dag hij gespeeld wordt.</p><div class="names" id="dnames">${dInputs(periods().length,periods())}</div></div>
     <label>Scheidsrechters (gescheiden door komma's)<input type="text" name="refs" value="${esc(refs().join(', '))}" maxlength="300"></label>
     <div><b>Speelvorm per ronde</b><p class="lead" style="margin:4px 0 8px;font-size:15px">Kies per ronde de startscore, het aantal legs (of sets), hoe er uitgegooid wordt, de tijd per wedstrijd en de speelperiode. Met een maximale tijd verschijnt in de counter een knop om de wedstrijd op punten te beslissen. Verander de speelvorm liever niet meer als een ronde al begonnen is: lopende uitslagen worden dan opnieuw doorgerekend.</p>
-    <div class="scroll"><table class="stack rtab"><thead><tr><th>Ronde</th><th>Start</th><th>Legs</th><th>Sets</th><th>Uitgooien</th><th>Tijd (min)</th><th>Speelperiode</th></tr></thead><tbody>
+    <div class="scroll"><table class="stack rtab"><thead><tr><th>Ronde</th><th>Start</th><th>Legs</th><th>Sets</th><th>Uitgooien</th><th>Tijd (min)</th><th>Speeldag</th></tr></thead><tbody>
     ${ROUNDS.map(r=>{const c=RC(r),sel=(n,opts,v)=>`<select name="${n}_${r.id}" aria-label="${n} ${esc(r.name)}">${opts.map(([x,t])=>`<option value="${x}" ${String(v)===String(x)?'selected':''}>${t}</option>`).join('')}</select>`;
-      return`<tr><td><b>${r.name}</b></td><td>${sel('s',[[170,'170'],[301,'301'],[501,'501'],[701,'701']],c.s)}</td><td>${sel('bo',[1,3,5,7,9,11].map(x=>[x,x===1?'1 leg':'Best of '+x]),c.bo)}</td><td>${sel('sb',[[0,'Geen sets'],[3,'Best of 3'],[5,'Best of 5'],[7,'Best of 7']],c.sb)}</td><td>${sel('out',[['d10','Double, na 10 beurten single'],['d','Double-out'],['s','Single-out']],c.out)}</td><td>${sel('tm',[[0,'–'],[5,'± 5'],[10,'± 10'],[15,'± 15'],[20,'± 20']],c.tm)} ${sel('tx',[[0,'geen max.'],[7,'max. 7'],[10,'max. 10'],[15,'max. 15'],[20,'max. 20']],c.tx)}</td><td>${sel('day',[1,2,3,4,5].filter(x=>x<=Math.max(periods().length,c.day)).map(x=>[x,esc(pLabel(x))]),c.day)}</td></tr>`}).join('')}
+      return`<tr><td><b>${r.name}</b></td><td>${sel('s',[[170,'170'],[301,'301'],[501,'501'],[701,'701']],c.s)}</td><td>${sel('bo',[1,3,5,7,9,11].map(x=>[x,x===1?'1 leg':'Best of '+x]),c.bo)}</td><td>${sel('sb',[[0,'Geen sets'],[3,'Best of 3'],[5,'Best of 5'],[7,'Best of 7']],c.sb)}</td><td>${sel('out',[['d10','Double, na 10 beurten single'],['d','Double-out'],['s','Single-out']],c.out)}</td><td>${sel('tm',[[0,'–'],[5,'± 5'],[10,'± 10'],[15,'± 15'],[20,'± 20']],c.tm)} ${sel('tx',[[0,'geen max.'],[7,'max. 7'],[10,'max. 10'],[15,'max. 15'],[20,'max. 20']],c.tx)}</td><td>${sel('day',Array.from({length:periods().length},(_,i)=>[i+1,esc(pLabel(i+1))]),Math.min(c.day,periods().length))}</td></tr>`}).join('')}
     </tbody></table></div><p class="lead" style="font-size:14px;margin-top:6px">Met sets geldt “Legs” per set: bijvoorbeeld best of 3 sets, set = best of 5 legs.</p></div>
+    <div><b>Stem van de counter</b><p class="lead" style="margin:4px 0 8px;font-size:15px">De counter roept elke score om, zoals de caller bij een echte wedstrijd. Bij “Eigen uitroepen” zet je per score een eigen tekst, één per regel, zoals <code>26 = homo</code>. Op elk apparaat zet je het geluid aan of uit met de luidsprekerknop in de counter.</p>
+    <div class="two"><label>Taal<select name="vlang"><option value="en" ${voiceLang()==='en'?'selected':''}>Engels (zoals op tv)</option><option value="nl" ${voiceLang()==='nl'?'selected':''}>Nederlands</option></select></label><label>Eigen uitroepen<textarea name="calls" rows="3" maxlength="600">${esc(Object.entries(calls()).map(([k,v])=>k+' = '+v).join('\n'))}</textarea></label></div>
+    <div class="acts2"><button class="btn ghost" type="button" data-say="test">Stem testen</button></div></div>
     <div><button class="btn red" type="submit">Opslaan</button></div>
+    <div class="danger"><b>Opnieuw beginnen</b><p class="lead" style="margin:4px 0 8px;font-size:15px">Wist alle uitslagen en beurten. Spelers en instellingen blijven staan.</p><div id="wipebox"><button class="btn ghost" type="button" data-wipe="ask">Alle uitslagen wissen</button></div></div>
   </form>`;
+}
+
+/* ---------- Beheer-hulpjes ---------- */
+const played=()=>Object.values(M).some(d=>d&&((d.legs&&d.legs.length)||d.manual));
+function pInputs(n,vals){return Array.from({length:n},(_,i)=>`<label><span>${i+1}</span><input type="text" name="p${i}" value="${esc(vals[i]||'')}" placeholder="Speler ${i+1}" maxlength="40"></label>`).join('')}
+function dInputs(n,vals){return Array.from({length:n},(_,i)=>`<label><span>${i+1}</span><input type="text" name="per${i}" value="${esc(vals[i]||('Dag '+(i+1)))}" maxlength="40"></label>`).join('')}
+function syncPlayers(){const n=Math.max(4,Math.min(64,+$('npIn').value||0));if(!$('npIn').value)return;const vals=[...document.querySelectorAll('#pnames input')].map(i=>i.value);$('pnames').innerHTML=pInputs(n,vals);
+  let P=2;while(P<n)P*=2;const b=P-n;$('byeN').textContent=b;$('drawFixL').hidden=!b}
+function syncDays(){const n=Math.max(1,Math.min(14,+$('ndIn').value||0));if(!$('ndIn').value)return;const vals=[...document.querySelectorAll('#dnames input')].map(i=>i.value);$('dnames').innerHTML=dInputs(n,vals);
+  document.querySelectorAll('#setf select[name^=day_]').forEach(sel=>{const v=Math.min(+sel.value,n);sel.innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}" ${v===i+1?'selected':''}>${esc(vals[i]||('Dag '+(i+1)))}</option>`).join('')})}
+function wipeAll(){for(const k of Object.keys(M)){const d=M[k];if(d&&((d.legs&&d.legs.length)||d.manual)){M[k]={legs:[],rev:(d.rev||0)+1};save(+k)}}toast('Alle uitslagen gewist')}
+
+/* ---------- Stem (caller) ---------- */
+function parseCalls(t){const o={};String(t).split(/\n/).forEach(l=>{const m=l.match(/^\s*(\d{1,3}|bust)\s*[=:]\s*(.+?)\s*$/i);if(m)o[m[1].toLowerCase()]=m[2].slice(0,60)});return o}
+const voiceLang=()=>SET?.voice?.lang==='nl'?'nl':'en';
+const calls=()=>SET?.calls&&typeof SET.calls==='object'?SET.calls:{26:'homo'};
+let sndOn=true;try{sndOn=localStorage.getItem('mdo-snd')!=='0'}catch(e){}
+const canSpeak=()=>'speechSynthesis' in window;
+function pickVoice(lang){try{const vs=speechSynthesis.getVoices();const want=lang==='nl'?['nl-NL','nl-BE','nl']:['en-GB','en-AU','en-IE','en'];for(const w of want){const v=vs.find(v=>v.lang&&v.lang.replace('_','-').toLowerCase().startsWith(w.toLowerCase()));if(v)return v}}catch(e){}return null}
+function say(parts,force){
+  if(!canSpeak()||(!sndOn&&!force))return;
+  try{speechSynthesis.cancel();const lang=voiceLang(),v=pickVoice(lang);
+    for(const p of parts){const u=new SpeechSynthesisUtterance(p.t);u.lang=lang==='nl'?'nl-NL':'en-GB';if(v)u.voice=v;u.rate=p.rate||1;u.pitch=p.pitch||1;u.volume=1;speechSynthesis.speak(u)}}catch(e){}
+}
+if(canSpeak()){try{speechSynthesis.getVoices();speechSynthesis.addEventListener?.('voiceschanged',()=>{})}catch(e){}}
+function callScore(score,bust){
+  const nl=voiceLang()==='nl',c=calls()[String(score)];
+  if(bust)return{t:calls().bust||(nl?'Geen score':'No score')};
+  if(c)return{t:c,rate:.95,pitch:1.05};
+  if(score===180)return{t:nl?'Honderdtachtig!':'One hundred and eighty!',rate:.8,pitch:1.15};
+  if(score===0)return{t:nl?'Geen score':'No score'};
+  return{t:String(score),rate:.95};
+}
+function callRequire(m,L){
+  if(!L||L.w!=null)return null;const p=turn(L),r=rem(m,L,p),dd=dblFor(m,L,p);
+  if(!(dd?CO:CS)[r])return null;const nm=nameOf(players(m)[p]);
+  return{t:voiceLang()==='nl'?`${nm}, je hebt ${r} nodig`:`${nm}, you require ${r}`};
+}
+function callGameShot(m,d,p){
+  const t=tally(m,d),nl=voiceLang()==='nl',nm=nameOf(players(m)[p]);
+  if(t.winner!=null)return{t:nl?`Game shot, en de wedstrijd! ${nm}!`:`Game shot, and the match! ${nm}!`,rate:.9,pitch:1.1};
+  if(m.f.sets){const L=d.legs.filter(l=>l.w!=null);const lg=[0,0];let setWon=false;for(const l of L){lg[l.w]++;if(lg[l.w]===m.f.l){setWon=l===L[L.length-1];lg[0]=lg[1]=0}}if(setWon)return{t:nl?'Game shot, en de set!':'Game shot, and the set!',rate:.9,pitch:1.1}}
+  return{t:nl?'Game shot, en de leg!':'Game shot, and the leg!',rate:.9,pitch:1.1};
 }
 
 /* ---------- Loting ---------- */
@@ -522,9 +615,9 @@ function rnd(n){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 function doDraw(){
   if(drawing)return;
-  const ins=[...document.querySelectorAll('#pnames input')];if(ins.length!==NP)return;
+  const ins=[...document.querySelectorAll('#pnames input')];if(!ins.length)return;
   drawFix=$('drawFix').checked;
-  const cur=ins.map(i=>i.value.trim()),from=drawFix?8:0;
+  const cur=ins.map(i=>i.value.trim()),from=drawFix?Math.min(BYES,ins.length):0;
   const pool=cur.slice(from).filter(Boolean);
   if(pool.length<2){toast('Vul eerst de namen in die je wilt loten');return}
   drawPrev=cur.slice();formDirty=true;
@@ -544,7 +637,7 @@ function sheet(){
   el.classList.add('open');document.body.style.overflow='hidden';
   const m=MT[openM],d=M[openM],t=T[openM],pp=players(m),known=pp[0]!=null&&pp[1]!=null;
   const nm=s=>esc(pp[s]==null?hint(s?m.b:m.a):nameOf(pp[s]));
-  let h=`<div class="shh"><p>#${m.n} · ${m.r.name}<br>${m.f.t}${d?.ref?' · scheidsrechter '+esc(d.ref):''}${d?.t0&&t.st==='live'?` · <b class="clk" data-t0="${+d.t0}" data-tm="${m.f.tm}" data-tx="${m.f.tx}"></b>`:''}</p><button class="x" data-a="close" aria-label="Sluiten">×</button></div>`;
+  let h=`<div class="shh"><p>#${m.n} · ${m.r.name}<br>${m.f.t}${d?.ref?' · scheidsrechter '+esc(d.ref):''}${d?.t0&&t.st==='live'?` · <b class="clk" data-t0="${+d.t0}" data-tm="${m.f.tm}" data-tx="${m.f.tx}"></b>`:''}</p><span style="display:flex;gap:8px">${canSpeak()?`<button class="x" data-a="snd" aria-pressed="${sndOn}" aria-label="Geluid ${sndOn?'uit':'aan'}zetten" title="Geluid ${sndOn?'aan':'uit'}">${sndOn?SPK:SPKX}</button>`:''}<button class="x" data-a="close" aria-label="Sluiten">×</button></span></div>`;
   if(!known){h+=`<p class="big" style="font-size:28px">${nm(0)}<br>tegen<br>${nm(1)}</p><p class="win" style="color:#aeb3ad">Deze wedstrijd kan beginnen zodra beide spelers bekend zijn.</p>`}
   else if(t.st==='none'){
     h+=`<p class="big" style="font-size:clamp(30px,8vw,44px)">${nm(0)} – ${nm(1)}</p>`;
@@ -597,22 +690,22 @@ function enter(score){
   if(!Number.isInteger(score)||score<0||score>180||BAD.includes(score)){toast(score+' is geen geldige score');typed='';sheet();return}
   const nr=r-score;typed='';
   const dd=dblFor(m,L,p);
-  if(nr<0||(dd&&nr===1)){L.v.push({p,s:0,d:3,b:1});save(openM);return}
+  if(nr<0||(dd&&nr===1)){L.v.push({p,s:0,d:3,b:1});save(openM);say([callScore(0,true),callRequire(m,L)].filter(Boolean));return}
   if(nr===0){
     if(!(dd?CO:CS)[r]){toast(r+(dd?' is niet uit te gooien met een dubbel':' is niet in één beurt uit te gooien'));sheet();return}
     askOut={s:score,rem:r,dd};sheet();return;
   }
-  L.v.push({p,s:score,d:3});save(openM);
+  L.v.push({p,s:score,d:3});save(openM);say([callScore(score),callRequire(m,L)].filter(Boolean));
 }
 function finish(k){
   const m=MT[openM],d=M[openM],L=curLeg(d),p=turn(L);
-  L.v.push({p,s:askOut.s,d:k,c:1});L.w=p;askOut=null;
-  if(tally(m,d).winner==null)newLeg(d);
-  save(openM);
+  const sc=askOut.s;L.v.push({p,s:sc,d:k,c:1});L.w=p;askOut=null;
+  const gs=callGameShot(m,d,p);if(tally(m,d).winner==null)newLeg(d);
+  save(openM);say([callScore(sc),gs]);
 }
 function timeUp(){
   const m=MT[openM],d=M[openM],L=curLeg(d),r0=rem(m,L,0),r1=rem(m,L,1);if(r0===r1)return;
-  L.w=r0<r1?0:1;L.tu=1;if(tally(m,d).winner==null)newLeg(d);save(openM);
+  L.w=r0<r1?0:1;L.tu=1;const nmw=nameOf(players(m)[L.w]),fin=tally(m,d).winner!=null;if(!fin)newLeg(d);save(openM);say([{t:voiceLang()==='nl'?`Tijd! ${nmw} wint ${fin?'de wedstrijd':'de leg'} op punten`:`Time! ${nmw} wins ${fin?'the match':'the leg'} on points`}]);
 }
 function undo(){
   const d=M[openM];let L=curLeg(d);if(!L)return;
@@ -644,7 +737,7 @@ function vRegels(){
       else li.add('Je mag met een single uitgooien (single-out).');
     });
     const fm=[...new Set(rs.map(r=>r.m[0].f.t.split(' · ').slice(0,2).join(' · ')))].join(', ');
-    per+=`<section class="rule"><h3>${esc(pLabel(i))}</h3><p class="rmeta">Wedstrijd ${Math.min(...nums)} t/m ${Math.max(...nums)} · ${rs.map(r=>SHORT[r.id]+(r.id[0]==='L'?' (verliezers)':r.id==='F'?'':' (winnaars)')).join(', ')}</p><ul><li>${fm} (zie schema)</li>${[...li].map(x=>`<li>${x}</li>`).join('')}</ul></section>`;
+    per+=`<section class="rule"><h3>${esc(pLabel(i))}</h3><p class="rmeta">Wedstrijd ${Math.min(...nums)} t/m ${Math.max(...nums)} · ${rs.map(r=>r.short+(r.id[0]==='L'?' (verliezers)':r.id==='F'?'':' (winnaars)')).join(', ')}</p><ul><li>${fm} (zie schema)</li>${[...li].map(x=>`<li>${x}</li>`).join('')}</ul></section>`;
   }
   const rf=refs();
   $('v-regels').innerHTML=`<h2>Spelregels</h2><p class="lead">De regels van het toernooi. De speelvorm per ronde staat ook in het schema en in de counter.</p>
@@ -674,7 +767,7 @@ $('unl').classList.toggle('on',unlocked&&MODE!=='sb');
 
 /* ---------- Render ---------- */
 function render(){
-  compute();
+  ensure();compute();
   const nm=SET?.name||'MDO 2026';$('tname').textContent=nm;document.title=nm+' · Darts';
   const done=Object.values(T).filter(t=>t.st==='done').length;
   $('ptxt').textContent=`${done} van ${NM} wedstrijden gespeeld`;$('pbar').style.width=(done/NM*100)+'%';
@@ -693,6 +786,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openM==null&&docume
 
 /* ---------- Events ---------- */
 document.addEventListener('click',e=>{
+  const sy=e.target.closest('[data-say]');if(sy){const ta=document.querySelector('#setf [name=calls]'),lang=document.querySelector('#setf [name=vlang]')?.value;const old=SET;SET=Object.assign({},SET||{},{voice:{lang},calls:parseCalls(ta?ta.value:'')});say([callScore(140),callScore(26),callScore(180),{t:lang==='nl'?'Bert, je hebt 32 nodig':'Bert, you require 32'}],true);SET=old;return}
+  const wp=e.target.closest('[data-wipe]');if(wp){const w=wp.dataset.wipe;if(w==='ask')guard('Alle uitslagen wissen is beveiligd.',()=>{$('wipebox').innerHTML='<p style="margin:0 0 8px;font-weight:600">Weet je het zeker? Alle uitslagen en beurten worden gewist.</p><button class="btn red" type="button" data-wipe="yes">Ja, alles wissen</button> <button class="btn ghost" type="button" data-wipe="no">Annuleren</button>'});else if(w==='yes'&&(unlocked||(MODE!=='sb'&&!PWH))){wipeAll();formDirty=false;vBeheer()}else if(w==='no'){$('wipebox').innerHTML='<button class="btn ghost" type="button" data-wipe="ask">Alle uitslagen wissen</button>'}return}
   const dr=e.target.closest('[data-draw]');if(dr){dr.dataset.draw==='go'?doDraw():undoDraw();return}
   const c=e.target.closest('[data-m]');if(c&&!e.target.closest('#sheet')){openM=+c.dataset.m;typed='';startRef='';askOut=null;confirmAct=null;manual=null;sheet();return}
   if(e.target.closest('[data-tv]')){const on=document.body.classList.toggle('tv');try{if(on)document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(x){}vBracket();return}
@@ -701,6 +796,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('#sheet [data-a]');if(!b)return;
   const a=b.dataset.a,v=+b.dataset.v;
   if(a==='close'){openM=null;sheet();return}
+  if(a==='snd'){sndOn=!sndOn;try{localStorage.setItem('mdo-snd',sndOn?'1':'0')}catch(x){}if(!sndOn&&canSpeak())speechSynthesis.cancel();else say([{t:voiceLang()==='nl'?'Geluid aan':'Game on!'}]);sheet();return}
   if(a==='take'){guard('Een wedstrijd overnemen van een ander apparaat is beveiligd.',()=>{TAKE[openM]=1;sheet()});return}
   if(a==='login'){openPw('Kies je rol en vul het wachtwoord in.','score',null,true);return}
   if(!canW)return;
@@ -735,14 +831,17 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Backspace'){typed=typed.slice(0,-1);sheet()}
   else if(e.key==='Enter'&&typed!==''){e.preventDefault();enter(+typed)}
 });
-document.addEventListener('input',e=>{if(e.target.closest('#setf'))formDirty=true;if(e.target.id==='q'){q=e.target.value;const pos=e.target.selectionStart;vSchema();const n=$('q');n.focus();n.setSelectionRange(pos,pos)}});
+document.addEventListener('input',e=>{if(e.target.closest('#setf'))formDirty=true;if(e.target.id==='npIn')syncPlayers();if(e.target.id==='ndIn')syncDays();if(e.target.id==='q'){q=e.target.value;const pos=e.target.selectionStart;vSchema();const n=$('q');n.focus();n.setSelectionRange(pos,pos)}});
 document.addEventListener('submit',async e=>{
   if(e.target.id==='lockf'){e.preventDefault();if(await tryPw('org',$('lki2').value)){if(MODE!=='sb')setUnlocked(true)}else{$('lke').textContent='Onjuist wachtwoord';$('lki2').select()}return}
   if(e.target.id!=='setf')return;
   if(!unlocked&&!(MODE!=='sb'&&!PWH)){e.preventDefault();return}
   formDirty=false;drawPrev=null;e.preventDefault();
-  const f=new FormData(e.target),rounds={};ROUNDS.forEach(r=>rounds[r.id]={s:+f.get('s_'+r.id),bo:+f.get('bo_'+r.id),sb:+f.get('sb_'+r.id),out:['s','d','d10'].includes(f.get('out_'+r.id))?f.get('out_'+r.id):'d',tm:+f.get('tm_'+r.id),tx:+f.get('tx_'+r.id),day:+f.get('day_'+r.id)});
-  saveSettings({name:(f.get('name')||'').trim().slice(0,60)||'MDO 2026',players:Array.from({length:NP},(_,i)=>(f.get('p'+i)||'').trim().slice(0,40)),rounds,periods:[0,1,2,3,4].map(i=>(f.get('per'+i)||'').trim().slice(0,40)),refs:String(f.get('refs')||'').split(',').map(x=>x.trim().slice(0,30)).filter(Boolean).slice(0,20)});
+  const f=new FormData(e.target),rounds={};
+  const npNew=Math.max(4,Math.min(64,+(f.get('np')??NP)||NP)),ndNew=Math.max(1,Math.min(14,+f.get('nd')||periods().length));
+  if(npNew!==NP&&played()){toast('Wis eerst alle uitslagen voordat je het aantal spelers wijzigt');formDirty=true;return}
+  if(npNew===NP)ROUNDS.forEach(r=>rounds[r.id]={s:+f.get('s_'+r.id),bo:+f.get('bo_'+r.id),sb:+f.get('sb_'+r.id),out:['s','d','d10'].includes(f.get('out_'+r.id))?f.get('out_'+r.id):'d',tm:+f.get('tm_'+r.id),tx:+f.get('tx_'+r.id),day:Math.min(ndNew,+f.get('day_'+r.id)||1)});
+  saveSettings({name:(f.get('name')||'').trim().slice(0,60)||'MDO 2026',np:npNew,players:Array.from({length:npNew},(_,i)=>(f.get('p'+i)||'').trim().slice(0,40)),rounds,periods:Array.from({length:ndNew},(_,i)=>(f.get('per'+i)||'').trim().slice(0,40)||('Dag '+(i+1))),voice:{lang:f.get('vlang')==='nl'?'nl':'en'},calls:parseCalls(f.get('calls')||''),refs:String(f.get('refs')||'').split(',').map(x=>x.trim().slice(0,30)).filter(Boolean).slice(0,20)});
 });
 
 /* ---------- Opstarten ---------- */
@@ -750,7 +849,7 @@ function note(s){$('note').textContent=s}
 function namesHint(){const n=$('note');if(n.dataset.k==='err')return;if(canAdmin&&!(SET?.players||[]).some(Boolean)){n.dataset.k='tip';note('Tip: vul bij Beheer de namen van de 24 spelers in. Tot die tijd staan er plaatshouders (Speler 1 t/m 24).')}else if(n.dataset.k==='tip'){n.dataset.k='';note('')}}
 function ingest(snap){
   for(const ch of snap.docChanges()){
-    const n=+ch.doc.id.slice(1);if(!MT[n])continue;
+    const n=+ch.doc.id.slice(1);if(!(n>=1&&n<=200))continue;
     if(ch.type==='removed'){delete M[n];continue}
     const inc=JSON.parse(JSON.stringify(ch.doc.data()));
     if(M[n]&&(M[n].rev||0)>(inc.rev||0))continue;
@@ -759,7 +858,7 @@ function ingest(snap){
 }
 const SBJS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';
 const loadJs=src=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
-function applyMatch(n,inc){n=+n;if(!MT[n]||!inc)return;inc=JSON.parse(JSON.stringify(inc));if(M[n]&&(M[n].rev||0)>(inc.rev||0))return;M[n]=inc}
+function applyMatch(n,inc){n=+n;if(!(n>=1&&n<=200)||!inc)return;inc=JSON.parse(JSON.stringify(inc));if(M[n]&&(M[n].rev||0)>(inc.rev||0))return;M[n]=inc}
 async function sbLoad(){
   const[a,b]=await Promise.all([sbc.from('matches').select('n,data'),sbc.from('settings').select('data').eq('id','main').maybeSingle()]);
   if(a.error||b.error)throw(a.error||b.error);
@@ -768,11 +867,20 @@ async function sbLoad(){
   SET=b.data?.data||null;
 }
 function loginUi(){const b=$('lgn');b.hidden=MODE!=='sb';b.textContent=canAdmin?'Organisator · uitloggen':canW?'Scorer · uitloggen':'Inloggen om te scoren'}
+function sbWhy(e){
+  const c=String(e?.code||''),m=String(e?.message||e||'');
+  let w='De database is even niet bereikbaar; wat je ziet kan verouderd zijn.';
+  if(c==='PGRST205'||c==='42P01'||/could not find the table|does not exist/i.test(m))w='De tabellen ontbreken in Supabase: voer supabase.sql uit in de SQL Editor.';
+  else if(c==='42501'||/permission denied/i.test(m))w='Supabase geeft geen leesrechten: voer het bijgewerkte supabase.sql uit (met de GRANT-regels).';
+  else if(/api key|apikey|jwt|unauthorized/i.test(m)||c==='PGRST301')w='Supabase weigert de sleutel: controleer supabaseAnonKey bovenaan index.html.';
+  else if(/failed to fetch|networkerror|load failed/i.test(m))w='Supabase is niet bereikbaar: controleer supabaseUrl bovenaan index.html, of het project gepauzeerd is, en de internetverbinding.';
+  return w+' (Technische melding: '+(c?c+' – ':'')+m.slice(0,160)+')';
+}
 async function sbBoot(timer){
   const applySession=s=>{const em=String(s?.user?.email||'').toLowerCase();canW=!!s;canAdmin=!!em&&em===String(CFG.organizerEmail||'').toLowerCase();unlocked=canAdmin;loginUi();render()};
   try{const{data}=await sbc.auth.getSession();applySession(data?.session)}catch(e){applySession(null)}
   sbc.auth.onAuthStateChange((ev,s)=>applySession(s));
-  const refresh=()=>sbLoad().then(()=>{clearTimeout(timer);if($('note').dataset.k==='err'){$('note').dataset.k='';note('')}render()}).catch(()=>{$('note').dataset.k='err';note('De database is even niet bereikbaar; wat je ziet kan verouderd zijn.')});
+  const refresh=()=>sbLoad().then(()=>{clearTimeout(timer);if($('note').dataset.k==='err'){$('note').dataset.k='';note('')}render()}).catch(e=>{$('note').dataset.k='err';note(sbWhy(e))});
   await refresh();
   sbc.channel('mdo-live')
     .on('postgres_changes',{event:'*',schema:'public',table:'matches'},p=>{if(p.eventType==='DELETE'){if(p.old&&p.old.n!=null)delete M[+p.old.n]}else applyMatch(p.new.n,p.new.data);render()})
