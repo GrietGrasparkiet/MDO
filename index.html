@@ -66,7 +66,7 @@ button{cursor:pointer}
     </div>
     <div class="prog"><span id="ptxt">0 van 46 gespeeld</span><div class="bar"><i id="pbar"></i></div><button class="lgn" id="lgn" type="button" hidden>Inloggen om te scoren</button></div>
     <nav class="tabs" id="tabs">
-      <a href="#schema">Wedstrijdschema</a><a href="#bracket">Bracket</a><a href="#stand">Stand</a><a href="#statistieken">Statistieken</a><a href="#regels">Spelregels</a><a href="#beheer" id="tBeheer">Beheer</a>
+      <a href="#schema">Wedstrijdschema</a><a href="#bracket">Bracket</a><a href="#stand">Stand</a><a href="#statistieken">Statistieken</a><a href="#regels">Spelregels</a><a href="#historie">Historie</a><a href="#beheer" id="tBeheer">Beheer</a>
     </nav>
   </div>
 </header>
@@ -107,12 +107,14 @@ main{padding:8px 0 64px}
 .empty{color:var(--mute);padding:30px 0}
 </style>
 <main class="wrap">
+  <div class="archbar" id="archbar" hidden><span id="archtxt"></span><button class="btn" type="button" data-arch="close">Terug naar huidig toernooi</button></div>
   <div class="note" id="note"></div>
   <section id="v-schema"></section>
   <section id="v-bracket" hidden></section>
   <section id="v-stand" hidden></section>
   <section id="v-statistieken" hidden></section>
   <section id="v-regels" hidden></section>
+  <section id="v-historie" hidden></section>
   <section id="v-beheer" hidden></section>
 </main>
 
@@ -144,6 +146,16 @@ h2{font-size:28px;margin:26px 0 4px}
 .btn.red{background:var(--red);color:#fff}.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .check{display:flex!important;gap:10px;align-items:center}
 .check input{width:22px;height:22px}
+.archbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;margin:16px 0 0;font-weight:600}
+.archbar[hidden]{display:none}
+.archbar .btn{background:var(--bg);color:var(--ink)}
+.hgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));margin:14px 0 8px}
+.hcard{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--red);border-radius:12px;padding:14px 16px}
+.hcard h3{margin:0;font-size:22px}.hcard small{color:var(--mute)}
+.hcard ol{list-style:none;padding:0;margin:10px 0;display:grid;gap:4px}
+.hcard li{display:flex;gap:10px;align-items:baseline}.hcard li b{font-family:Oswald,sans-serif;min-width:26px}
+.hcard p{margin:6px 0;font-size:14px;color:var(--mute)}
+.hcard .hacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
 .form input[type=number]{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:10px 12px;font-size:16px;min-height:44px;font-weight:400;max-width:160px}
 .danger{border:1px solid var(--red);border-radius:12px;padding:12px 16px}
@@ -205,6 +217,8 @@ h2{font-size:28px;margin:26px 0 4px}
 .step{display:flex;align-items:center;gap:6px}
 .step button{width:44px;height:44px;border-radius:8px;border:0;background:#2b2b2b;color:#fff;font-size:22px}
 .step .num{font-size:28px;min-width:34px;text-align:center}
+.msd{background:#161616;border-radius:12px;padding:10px 12px;margin-top:10px}.msd summary{cursor:pointer;font-weight:700;min-height:32px}.msd p{color:#aeb3ad;font-size:14px;margin:6px 0}
+.mse input{width:100%;max-width:110px;min-height:40px;border-radius:8px;border:1px solid #333;background:#0b0b0b;color:#fff;font-size:16px;text-align:center}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#e5383e;color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;z-index:30;display:none;max-width:90vw}
 .refs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 4px}
 .rf{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid #3a3a3a;background:#161616;color:#fff;font-weight:600}
@@ -403,7 +417,7 @@ function stats(){
     if(pp[0]==null||pp[1]==null)continue;
     if(t.st==='done'){const w=S[pp[t.winner]],l=S[pp[1-t.winner]];w.mw++;l.ml++;l.loss++;
       if(m.r.id[0]!=='W')l.elim=m.r.id;if(m.r.id==='F')w.champ=true}
-    if(d&&d.manual){if(!m.f.sets){S[pp[0]].lw+=d.manual[0];S[pp[0]].ll+=d.manual[1];S[pp[1]].lw+=d.manual[1];S[pp[1]].ll+=d.manual[0]}continue}
+    if(d&&d.manual){if(!m.f.sets){S[pp[0]].lw+=d.manual[0];S[pp[0]].ll+=d.manual[1];S[pp[1]].lw+=d.manual[1];S[pp[1]].ll+=d.manual[0]}[0,1].forEach(k=>{const P=S[pp[k]],g=x=>msVal(d,x,k);const dr=g('dr'),av=g('avg');if(dr&&av!=null){P.dr+=dr;P.pts+=av*dr/3}for(const x of ['t180','t140','t100']){const v=g(x);if(v)P[x]+=v}const hi=g('hi');if(hi>P.hi)P.hi=hi;const hf=g('hf');if(hf>P.hf)P.hf=Math.min(170,hf);const bl=g('bl');if(bl&&(!P.bl||bl<P.bl))P.bl=bl});continue}
     if(!d||!d.legs)continue;
     for(const L of d.legs){
       const dd=[0,0];
@@ -509,10 +523,14 @@ function lines(){
 const bro=new ResizeObserver(()=>{if(view()==='bracket')lines()});bro.observe(document.body);
 
 /* ---------- Weergave: stand ---------- */
-function vStand(){
-  const S=stats(),started=Object.values(T).some(t=>t.st!=='none');
+function standRows(){
+  const S=stats();
   const key=s=>s.champ?0:s.elim?(s.elim==='F'?2:parseInt(PLACE[s.elim])):1;
-  const rows=S.slice().sort((a,b)=>key(a)-key(b)||(key(a)===1?(a.loss-b.loss)||(b.mw-a.mw)||((b.avg||0)-(a.avg||0))||(a.i-b.i):(b.avg||0)-(a.avg||0)));
+  return S.slice().sort((a,b)=>key(a)-key(b)||(key(a)===1?(a.loss-b.loss)||(b.mw-a.mw)||((b.avg||0)-(a.avg||0))||(a.i-b.i):(b.avg||0)-(a.avg||0)));
+}
+function vStand(){
+  const started=Object.values(T).some(t=>t.st!=='none');
+  const rows=standRows();
   const status=s=>s.champ?'<span class="tag w">Kampioen</span>':s.elim?`<span class="tag x">Uitgeschakeld</span>`:s.loss?'<span class="tag l">Verliezersbracket</span>':'<span class="tag w">Winnaarsbracket</span>';
   const plc=s=>s.champ?'1':s.elim?PLACE[s.elim]:'–';
   $('v-stand').innerHTML=`<h2>Stand</h2><p class="lead">${started?'Spelers die nog in het toernooi zitten staan bovenaan. Wie er na twee nederlagen uit ligt, krijgt de eindplaats van de ronde waarin dat gebeurde.':'Het toernooi is nog niet begonnen. Hieronder staat de plaatsing; de stand werkt bij zodra er uitslagen zijn.'}</p>
@@ -562,6 +580,7 @@ function vBeheer(){
     <div class="two"><label>Taal<select name="vlang"><option value="en" ${voiceLang()==='en'?'selected':''}>Engels (zoals op tv)</option><option value="nl" ${voiceLang()==='nl'?'selected':''}>Nederlands</option></select></label><label>Eigen uitroepen<textarea name="calls" rows="3" maxlength="600">${esc(Object.entries(calls()).map(([k,v])=>k+' = '+v).join('\n'))}</textarea></label></div>
     <div class="acts2"><button class="btn ghost" type="button" data-say="test">Stem testen</button></div></div>
     <div><button class="btn red" type="submit">Opslaan</button></div>
+    <div class="danger" style="border-color:var(--ink)"><b>Toernooi afsluiten</b><p class="lead" style="margin:4px 0 8px;font-size:15px">Bewaart dit toernooi met alle uitslagen en statistieken in de <b>Historie</b> en start daarna een nieuw toernooi. Zo bouw je per jaar een geschiedenis op.</p><div id="archbox"><button class="btn red" type="button" data-arch="ask">Toernooi archiveren en nieuw beginnen</button></div></div>
     <div class="danger"><b>Opnieuw beginnen</b><p class="lead" style="margin:4px 0 8px;font-size:15px">Wist alle uitslagen en beurten. Spelers en instellingen blijven staan.</p><div id="wipebox"><button class="btn ghost" type="button" data-wipe="ask">Alle uitslagen wissen</button></div></div>
   </form>`;
 }
@@ -574,7 +593,7 @@ function syncPlayers(){const n=Math.max(4,Math.min(64,+$('npIn').value||0));if(!
   let P=2;while(P<n)P*=2;const b=P-n;$('byeN').textContent=b;$('drawFixL').hidden=!b}
 function syncDays(){const n=Math.max(1,Math.min(14,+$('ndIn').value||0));if(!$('ndIn').value)return;const vals=[...document.querySelectorAll('#dnames input')].map(i=>i.value);$('dnames').innerHTML=dInputs(n,vals);
   document.querySelectorAll('#setf select[name^=day_]').forEach(sel=>{const v=Math.min(+sel.value,n);sel.innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}" ${v===i+1?'selected':''}>${esc(vals[i]||('Dag '+(i+1)))}</option>`).join('')})}
-function wipeAll(){for(const k of Object.keys(M)){const d=M[k];if(d&&((d.legs&&d.legs.length)||d.manual)){M[k]={legs:[],rev:(d.rev||0)+1};save(+k)}}toast('Alle uitslagen gewist')}
+function wipeAll(quiet){for(const k of Object.keys(M)){const d=M[k];if(d&&((d.legs&&d.legs.length)||d.manual)){M[k]={legs:[],rev:(d.rev||0)+1};save(+k)}}if(!quiet)toast('Alle uitslagen gewist')}
 
 /* ---------- Stem (caller) ---------- */
 function parseCalls(t){const o={};String(t).split(/\n/).forEach(l=>{const m=l.match(/^\s*(\d{1,3}|bust)\s*[=:]\s*(.+?)\s*$/i);if(m)o[m[1].toLowerCase()]=m[2].slice(0,60)});return o}
@@ -632,6 +651,7 @@ function undoDraw(){if(!drawPrev||drawing)return;const ins=[...document.querySel
 
 /* ---------- Dartcounter ---------- */
 function sheet(){
+  const ae=document.activeElement;if(openM!=null&&ae&&ae.closest&&ae.closest('#sheet')&&ae.matches('input')&&$('sheet').classList.contains('open'))return;
   const el=$('sheet');
   if(openM==null){el.classList.remove('open');document.body.style.overflow='';return}
   el.classList.add('open');document.body.style.overflow='hidden';
@@ -639,16 +659,16 @@ function sheet(){
   const nm=s=>esc(pp[s]==null?hint(s?m.b:m.a):nameOf(pp[s]));
   let h=`<div class="shh"><p>#${m.n} · ${m.r.name}<br>${m.f.t}${d?.ref?' · scheidsrechter '+esc(d.ref):''}${d?.t0&&t.st==='live'?` · <b class="clk" data-t0="${+d.t0}" data-tm="${m.f.tm}" data-tx="${m.f.tx}"></b>`:''}</p><span style="display:flex;gap:8px">${canSpeak()?`<button class="x" data-a="snd" aria-pressed="${sndOn}" aria-label="Geluid ${sndOn?'uit':'aan'}zetten" title="Geluid ${sndOn?'aan':'uit'}">${sndOn?SPK:SPKX}</button>`:''}<button class="x" data-a="close" aria-label="Sluiten">×</button></span></div>`;
   if(!known){h+=`<p class="big" style="font-size:28px">${nm(0)}<br>tegen<br>${nm(1)}</p><p class="win" style="color:#aeb3ad">Deze wedstrijd kan beginnen zodra beide spelers bekend zijn.</p>`}
+  else if(manual&&canW){h+=manualEditor(m,nm)}
   else if(t.st==='none'){
     h+=`<p class="big" style="font-size:clamp(30px,8vw,44px)">${nm(0)} – ${nm(1)}</p>`;
     if(!canW)h+='<p class="win" style="color:#aeb3ad">Nog niet gespeeld.</p>'+(MODE==='sb'?'<div class="acts" style="justify-content:center"><button class="btn red" data-a="login">Inloggen om te scoren</button></div>':'');
-    else if(manual){const mx=m.f.sets||m.f.l;h+=`<p class="win" style="color:#c9ccc7">Eindstand in ${m.f.sets?'sets':'legs'} (eerste tot ${mx})</p>${[0,1].map(s=>`<div class="man"><b>${nm(s)}</b><span class="step"><button data-a="mm" data-s="${s}" data-v="-1" aria-label="Min">−</button><span class="num">${manual[s]}</span><button data-a="mm" data-s="${s}" data-v="1" aria-label="Plus">+</button></span></div>`).join('')}<div class="acts"><button class="btn red" data-a="msave">Uitslag opslaan</button><button class="btn" data-a="mcancel">Annuleren</button></div>`}
     else h+=`${refs().length?`<p class="win" style="color:#c9ccc7">Scheidsrechter bij dit bord</p><div class="refs">${refs().map(x=>`<button class="rf" data-a="ref" data-r="${esc(x)}" aria-pressed="${startRef===x}">${esc(x)}</button>`).join('')}</div>`:''}<p class="win" style="color:#c9ccc7">Bullen om te beginnen</p><p style="text-align:center;color:#aeb3ad;margin:2px 0 0;font-size:15px">Beide spelers gooien 1 pijl, zo dicht mogelijk bij de bulls-eye. Tik op wie het dichtst bij zat: die begint.</p><div class="choose"><button class="k" data-a="start" data-s="0">${nm(0)}</button><button class="k" data-a="start" data-s="1">${nm(1)}</button></div><div class="acts"><button class="btn" data-a="manual">${unlocked?'':LK}Alleen eindstand invoeren</button></div>`;
   }
   else{
     const L=curLeg(d),done=t.st==='done';
     const S=[0,1].map(s=>{let pts=0,dr=0;for(const lg of d.legs||[])for(const v of lg.v)if(v.p===s){pts+=v.s;dr+=v.d}return{pts,dr,avg:dr?pts/dr*3:NaN}});
-    if(d.manual){h+=`<p class="big">${nm(0)} ${d.manual[0]} – ${d.manual[1]} ${nm(1)}</p><p class="win">${nm(t.winner)} wint · alleen eindstand ingevoerd</p>`}
+    if(d.manual){h+=`<p class="big">${nm(0)} ${d.manual[0]} – ${d.manual[1]} ${nm(1)}</p><p class="win">${nm(t.winner)} wint · alleen eindstand ingevoerd</p>${manualStatsTable(d,nm)}`}
     else if(done){
       h+=`<p class="big">${m.f.sets?t.sets.join(' – '):t.legs.join(' – ')}</p><p class="win">${nm(t.winner)} wint${m.f.sets?' in sets':''}${d.legs.some(l=>l.tu)?' · beslist op punten (tijd)':''}</p>`;
       const row=(t,f)=>`<tr><td>${t}</td><td>${f(0)}</td><td>${f(1)}</td></tr>`;
@@ -677,11 +697,23 @@ function sheet(){
     }
     if(canW&&(done||d.manual)){
       if(confirmAct==='reset')h+=`<div class="ask" style="margin-top:14px"><p>Alle beurten van deze wedstrijd wissen?${laterStarted(m.n)?' Let op: een volgende wedstrijd met deze spelers is al begonnen.':''}</p><div class="acts" style="justify-content:center"><button class="btn red" data-a="reset">Ja, wissen</button><button class="btn" data-a="cancel">Nee</button></div></div>`;
-      else h+=`<div class="acts">${d.manual?'':`<button class="btn" data-a="reopen">${unlocked?'':LK}↶ Laatste beurt terugdraaien</button>`}<button class="btn" data-a="askreset">${unlocked?'':LK}Wedstrijd wissen</button></div>`;
+      else h+=`<div class="acts">${d.manual?`<button class="btn" data-a="medit">${unlocked?'':LK}Uitslag en statistieken bewerken</button>`:`<button class="btn" data-a="reopen">${unlocked?'':LK}↶ Laatste beurt terugdraaien</button>`}<button class="btn" data-a="askreset">${unlocked?'':LK}Wedstrijd wissen</button></div>`;
     }
   }
   $('sh').innerHTML=h;tick();
 }
+const MSF=[['avg','Gemiddelde (3 pijlen)',180,true],['dr','Pijlen gegooid',9999],['t180','Aantal 180',99],['t140','Aantal 140+',99],['t100','Aantal 100+',99],['hi','Hoogste beurt',180],['hf','Hoogste finish',170],['bl','Kortste leg (pijlen)',999]];
+let mstats={};
+const adminOk=()=>unlocked||(MODE!=='sb'&&!PWH);
+function msVal(d,k,s){const v=d?.ms?.[k]?.[s];if(v!=null&&v!=='')return +v;if(k==='hf'&&Array.isArray(d?.hf)&&+d.hf[s])return +d.hf[s];return null}
+function manualStatsTable(d,nm){const rows=MSF.filter(([k])=>[0,1].some(s=>msVal(d,k,s)!=null));if(!rows.length)return'';
+  return`<table class="st"><thead><tr><th></th><th>${nm(0)}</th><th>${nm(1)}</th></tr></thead><tbody>${rows.map(([k,t,mx,dec])=>`<tr><td>${t}</td>${[0,1].map(s=>{const v=msVal(d,k,s);return`<td>${v==null?'–':dec?f1(v):v}</td>`}).join('')}</tr>`).join('')}</tbody></table>`}
+function manualEditor(m,nm){const mx=m.f.sets||m.f.l;
+  return`<p class="win" style="color:#c9ccc7">Eindstand in ${m.f.sets?'sets':'legs'} (eerste tot ${mx})</p>${[0,1].map(s=>`<div class="man"><b>${nm(s)}</b><span class="step"><button data-a="mm" data-s="${s}" data-v="-1" aria-label="Min">−</button><span class="num">${manual[s]}</span><button data-a="mm" data-s="${s}" data-v="1" aria-label="Plus">+</button></span></div>`).join('')}
+  <details class="msd" ${Object.keys(mstats).length?'open':''}><summary>Statistieken invullen (optioneel)</summary><p>Laat een veld leeg als je het niet weet. Het gemiddelde telt alleen mee als ook het aantal pijlen is ingevuld.</p>
+  <table class="st mse"><thead><tr><th></th><th>${nm(0)}</th><th>${nm(1)}</th></tr></thead><tbody>${MSF.map(([k,t,mx2,dec])=>`<tr><td>${t}</td>${[0,1].map(s=>`<td><input data-st="${k}" data-s="${s}" inputmode="${dec?'decimal':'numeric'}" value="${esc(mstats[k]?.[s]??'')}" aria-label="${t} ${nm(s)}"></td>`).join('')}</tr>`).join('')}</tbody></table></details>
+  <div class="acts"><button class="btn red" data-a="msave">Uitslag opslaan</button><button class="btn" data-a="mcancel">Annuleren</button></div>`}
+function cleanStats(){const o={};for(const [k,,mx,dec] of MSF){const a=[0,1].map(s=>{let v=String(mstats[k]?.[s]??'').trim().replace(',','.');if(v==='')return null;v=dec?Math.round(+v*100)/100:Math.round(+v);return isFinite(v)?Math.max(0,Math.min(mx,v)):null});if(a.some(x=>x!=null))o[k]=a}return o}
 function laterStarted(n){const f=x=>x[0]!=='s'&&+x.slice(1)===n;return Object.values(MT).some(m=>(f(m.a)||f(m.b))&&T[m.n].st!=='none')}
 
 function newLeg(d){const k=d.legs.length;d.legs.push({st:(d.first+k)%2,v:[],w:null})}
@@ -721,6 +753,79 @@ function tick(){
     e.textContent='⏱ '+mmss(ms)+(tx?' / max '+tx+':00':tm?' / ± '+tm+':00':'');e.dataset.s=tx&&ms>=tx*60000?'over':tm&&ms>=tm*60000?'warn':''}
 }
 setInterval(()=>{tick();if(openM!=null){const m=MT[openM],d=M[openM];if(d?.t0&&m.f.tx&&T[openM]?.st==='live'&&Date.now()-d.t0>=m.f.tx*60000&&!document.querySelector('#sh .tuq')&&!askOut)sheet()}},1000);
+
+/* ---------- Archief en historie ---------- */
+let ARCH=null,ARCHIVES=[],histDel=null;
+function nextName(n){const m=String(n||'').match(/(19|20)\d\d/);return m?n.replace(m[0],String(+m[0]+1)):(n||'MDO')+' (nieuw)'}
+function placeNum(s){return s.champ?1:s.elim?parseInt(s.elim==='F'?'2':PLACE[s.elim]):null}
+function buildSummary(){
+  compute();const rows=standRows();
+  const P=rows.map(s=>({name:nameOf(s.i),seed:s.i+1,place:s.champ?'1':s.elim?PLACE[s.elim]:'',pn:placeNum(s),mw:s.mw,ml:s.ml,lw:s.lw,ll:s.ll,pts:Math.round(s.pts*100)/100,dr:s.dr,t180:s.t180,t140:s.t140,t100:s.t100,hi:s.hi,hf:s.hf,bl:s.bl}));
+  const by=n=>P.find(x=>x.pn===n)?.name||'';
+  return{np:NP,nm:NM,done:Object.values(T).filter(t=>t.st==='done').length,champion:by(1),runnerUp:by(2),third:by(3),players:P};
+}
+function archHtml(){
+  const fin=Object.values(T).filter(t=>t.st==='done').length;const champ=standRows().some(s=>s.champ);
+  return `<p style="margin:0 0 8px;font-weight:600">${champ?'Het toernooi is klaar.':`Let op: het toernooi is nog niet klaar (${fin} van ${NM} wedstrijden gespeeld). Het wordt gearchiveerd zoals het nu is.`}</p>
+  <label style="display:grid;gap:4px;font-weight:600;max-width:420px">Naam van het nieuwe toernooi<input type="text" id="newName" value="${esc(nextName(SET?.name||'MDO 2026'))}" maxlength="60"></label>
+  <label class="check" style="margin:8px 0"><input type="checkbox" id="keepP" checked> Spelers behouden (je kunt daarna opnieuw loten)</label>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red" type="button" data-arch="go">Archiveren en nieuw beginnen</button><button class="btn ghost" type="button" data-arch="cancel">Annuleren</button></div>`;
+}
+async function archWrite(doc){
+  if(local){ARCHIVES=ARCHIVES.filter(a=>a.id!==doc.id).concat(doc);try{localStorage.setItem('mdo-archive',JSON.stringify(ARCHIVES));return true}catch(e){toast('Archiveren mislukt: geen ruimte in deze browser');return false}}
+  if(MODE==='sb'){const{error}=await sbc.from('archive').upsert({id:doc.id,data:doc});if(error){toast(error.code==='42501'||error.code==='PGRST205'||/archive/.test(error.message||'')?'Archiveren mislukt: voer eerst supabase-fix.sql uit en log in als organisator.':'Archiveren mislukt: '+(error.message||''));return false}await sbLoadArch();return true}
+  try{await db.doc('archive/'+doc.id).set(doc);return true}catch(e){toast(e&&e.code==='invalid_argument'?'Alleen de organisator (Editor) kan archiveren.':'Archiveren mislukt, probeer het opnieuw.');return false}
+}
+async function archRemove(id){
+  if(local){ARCHIVES=ARCHIVES.filter(a=>a.id!==id);try{localStorage.setItem('mdo-archive',JSON.stringify(ARCHIVES))}catch(e){}return true}
+  if(MODE==='sb'){const{error}=await sbc.from('archive').delete().eq('id',id);if(error){toast('Verwijderen mislukt: '+(error.message||''));return false}await sbLoadArch();return true}
+  try{await db.doc('archive/'+id).delete();return true}catch(e){toast('Verwijderen mislukt');return false}
+}
+async function sbLoadArch(){try{const{data,error}=await sbc.from('archive').select('id,data');if(!error)ARCHIVES=(data||[]).map(r=>Object.assign({},r.data,{id:r.id}))}catch(e){}}
+async function doArchive(){
+  const nn=($('newName')?.value||'').trim().slice(0,60)||nextName(SET?.name);const keep=!!$('keepP')?.checked;
+  const mt={};for(const k of Object.keys(M)){const d=M[k];if(d&&((d.legs&&d.legs.length)||d.manual)&&+k<=NM)mt[k]=JSON.parse(JSON.stringify(d))}
+  const doc={id:'t'+Date.now(),name:SET?.name||'MDO',savedAt:new Date().toISOString(),settings:JSON.parse(JSON.stringify(SET||{})),matches:mt,summary:buildSummary()};
+  $('archbox').innerHTML='<p style="margin:0">Bezig met archiveren…</p>';
+  if(!(await archWrite(doc))){$('archbox').innerHTML=archHtml();return}
+  wipeAll(true);
+  const ns=Object.assign({},SET||{},{name:nn});if(!keep)ns.players=[];
+  await saveSettings(ns);formDirty=false;
+  toast(`“${doc.name}” staat in de Historie. Veel plezier met ${nn}!`);location.hash='#historie';render();
+}
+function openArch(id){const a=ARCHIVES.find(x=>x.id===id);if(!a)return;ARCH={id:a.id,name:a.name,savedAt:a.savedAt,matches:a.matches||{},settings:Object.assign({},a.settings||{},{name:a.name})};openM=null;if(view()==='beheer'||view()==='historie')location.hash='#bracket';else render();window.scrollTo(0,0)}
+function closeArch(){ARCH=null;openM=null;render()}
+const fdate=iso=>{try{return new Date(iso).toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'})}catch(e){return''}};
+function vHist(){
+  const A=ARCHIVES.slice().sort((a,b)=>String(b.savedAt).localeCompare(String(a.savedAt)));
+  if(!A.length){$('v-historie').innerHTML=`<h2>Historie</h2><p class="lead">Nog geen gearchiveerde toernooien. Is een toernooi klaar, dan sluit de organisator het af bij <b>Beheer → Toernooi afsluiten</b>. Het komt dan hier te staan, met de uitslagen, statistieken en een eeuwige ranglijst.</p>`;return}
+  // eeuwige ranglijst en records
+  const all={},rec={hf:null,avg:null,t180:null,bl:null};
+  for(const a of A){const P=a.summary?.players||[];
+    for(const x of P){const key=String(x.name||'').trim().toLowerCase();if(!key||/^speler \d+$/.test(key))continue;
+      const o=all[key]=all[key]||{name:x.name,t:0,titles:0,finals:0,best:null,mw:0,ml:0,lw:0,ll:0,pts:0,dr:0,t180:0,hf:0,bl:0};
+      o.name=x.name;o.t++;if(x.pn===1)o.titles++;if(x.pn&&x.pn<=2)o.finals++;if(x.pn&&(!o.best||x.pn<o.best))o.best=x.pn;
+      o.mw+=x.mw||0;o.ml+=x.ml||0;o.lw+=x.lw||0;o.ll+=x.ll||0;o.pts+=x.pts||0;o.dr+=x.dr||0;o.t180+=x.t180||0;if((x.hf||0)>o.hf)o.hf=x.hf;if(x.bl&&(!o.bl||x.bl<o.bl))o.bl=x.bl;
+      const av=x.dr>=30?x.pts/x.dr*3:0;
+      if(x.hf&&(!rec.hf||x.hf>rec.hf.v))rec.hf={v:x.hf,n:x.name,t:a.name};
+      if(av&&(!rec.avg||av>rec.avg.v))rec.avg={v:av,n:x.name,t:a.name};
+      if(x.t180&&(!rec.t180||x.t180>rec.t180.v))rec.t180={v:x.t180,n:x.name,t:a.name};
+      if(x.bl&&(!rec.bl||x.bl<rec.bl.v))rec.bl={v:x.bl,n:x.name,t:a.name};
+    }}
+  const rows=Object.values(all).sort((a,b)=>b.titles-a.titles||b.finals-a.finals||(a.best||99)-(b.best||99)||b.mw-a.mw);
+  const rc=(t,r,fmt)=>`<div class="rec"><small>${t}</small><span class="num">${r?fmt(r.v):'–'}</span><span>${r?esc(r.n)+' <small>('+esc(r.t)+')</small>':'Nog geen data'}</span></div>`;
+  $('v-historie').innerHTML=`<h2>Historie</h2><p class="lead">Alle afgesloten toernooien. Tik op <b>Bekijken</b> om schema, bracket, stand en statistieken van dat jaar terug te zien.</p>
+  <div class="hgrid">${A.map(a=>{const s=a.summary||{},P=s.players||[];const best=P.filter(x=>x.dr>=30).sort((x,y)=>y.pts/y.dr-x.pts/x.dr)[0];const hf=P.slice().sort((x,y)=>(y.hf||0)-(x.hf||0))[0];
+    return`<article class="hcard"><h3>${esc(a.name)}</h3><small>${fdate(a.savedAt)} · ${s.np||'?'} spelers${s.done!=null&&s.nm&&s.done<s.nm?` · ${s.done} van ${s.nm} gespeeld`:''}</small>
+    <ol><li><b>1</b>${esc(s.champion||'–')}</li><li><b>2</b>${esc(s.runnerUp||'–')}</li><li><b>3</b>${esc(s.third||'–')}</li></ol>
+    ${best?`<p>Beste gemiddelde: ${esc(best.name)} ${f1(best.pts/best.dr*3)}</p>`:''}${hf&&hf.hf?`<p>Hoogste finish: ${esc(hf.name)} ${hf.hf}</p>`:''}
+    <div class="hacts"><button class="btn" type="button" data-arch="open" data-id="${esc(a.id)}">Bekijken</button>${canAdmin&&!ARCH?(histDel===a.id?`<button class="btn red" type="button" data-arch="delyes" data-id="${esc(a.id)}">Zeker weten? Verwijderen</button><button class="btn ghost" type="button" data-arch="delno">Nee</button>`:`<button class="btn ghost" type="button" data-arch="del" data-id="${esc(a.id)}">${unlocked||(MODE!=='sb'&&!PWH)?'':LK}Verwijderen</button>`):''}</div></article>`}).join('')}</div>
+  <h2>Records aller tijden</h2><div class="recs">${rc('Hoogste finish',rec.hf,v=>v)}${rc('Beste toernooigemiddelde',rec.avg,v=>f1(v))}${rc("Meeste 180's in één toernooi",rec.t180,v=>v)}${rc('Kortste leg (pijlen)',rec.bl,v=>v)}</div>
+  <h2>Eeuwige ranglijst</h2><p class="lead">Spelers worden op naam bij elkaar opgeteld. Gebruik dus elk jaar dezelfde schrijfwijze.</p>
+  <div class="scroll"><table><thead><tr><th>Speler</th><th class="n">Toernooien</th><th class="n">Titels</th><th class="n">Finales</th><th class="n">Beste plaats</th><th class="n">Wed.</th><th class="n">Legs</th><th class="n">Gem.</th><th class="n">180</th><th class="n">Hoogste finish</th><th class="n">Kortste leg</th></tr></thead><tbody>
+  ${rows.map(o=>`<tr><td><b>${esc(o.name)}</b></td><td class="n">${o.t}</td><td class="n">${o.titles}</td><td class="n">${o.finals}</td><td class="n">${o.best||'–'}</td><td class="n">${o.mw}–${o.ml}</td><td class="n">${o.lw}–${o.ll}</td><td class="n">${o.dr?f1(o.pts/o.dr*3):'–'}</td><td class="n">${o.t180}</td><td class="n">${o.hf||'–'}</td><td class="n">${o.bl||'–'}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
 
 /* ---------- Weergave: spelregels ---------- */
 function vRegels(){
@@ -767,6 +872,8 @@ $('unl').classList.toggle('on',unlocked&&MODE!=='sb');
 
 /* ---------- Render ---------- */
 function render(){
+  $('archbar').hidden=!ARCH;if(ARCH)$('archtxt').textContent=`Archief: je bekijkt ${ARCH.name}${ARCH.savedAt?' (afgesloten op '+fdate(ARCH.savedAt)+')':''}`;
+  document.querySelector('#tabs a[href="#beheer"]').style.display=ARCH?'none':'';
   ensure();compute();
   const nm=SET?.name||'MDO 2026';$('tname').textContent=nm;document.title=nm+' · Darts';
   const done=Object.values(T).filter(t=>t.st==='done').length;
@@ -774,10 +881,10 @@ function render(){
   $('tsub').textContent=`Dubbel afvalsysteem · ${NP} spelers · ${NM} wedstrijden`;
   namesHint();
   const v=view();
-  if(v==='schema')vSchema();else if(v==='bracket')vBracket();else if(v==='stand')vStand();else if(v==='statistieken')vStats();else if(v==='regels')vRegels();else if(!(formDirty&&$('setf')))vBeheer();
+  if(v==='schema')vSchema();else if(v==='bracket')vBracket();else if(v==='stand')vStand();else if(v==='statistieken')vStats();else if(v==='regels')vRegels();else if(v==='historie')vHist();else if(!(formDirty&&$('setf')))vBeheer();
   sheet();
 }
-const VIEWS=['schema','bracket','stand','statistieken','regels','beheer'];
+const VIEWS=['schema','bracket','stand','statistieken','regels','historie','beheer'];
 const view=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'schema'};
 function route(){const v=view();VIEWS.forEach(x=>{$('v-'+x).hidden=x!==v});document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});render()}
 window.addEventListener('hashchange',route);
@@ -786,10 +893,21 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openM==null&&docume
 
 /* ---------- Events ---------- */
 document.addEventListener('click',e=>{
+  const ar=e.target.closest('[data-arch]');if(ar){const w=ar.dataset.arch,id=ar.dataset.id;
+    if(w==='close')closeArch();
+    else if(w==='open')openArch(id);
+    else if(w==='ask')guard('Een toernooi archiveren is beveiligd.',()=>{$('archbox').innerHTML=archHtml()});
+    else if(w==='cancel')$('archbox').innerHTML='<button class="btn red" type="button" data-arch="ask">Toernooi archiveren en nieuw beginnen</button>';
+    else if(w==='go'&&adminOk())doArchive();
+    else if(w==='del')guard('Een toernooi uit de historie verwijderen is beveiligd.',()=>{histDel=id;vHist()});
+    else if(w==='delno'){histDel=null;vHist()}
+    else if(w==='delyes'&&adminOk()){histDel=null;archRemove(id).then(()=>vHist())}
+    return}
+  if(ARCH&&e.target.closest('#sheet [data-a]')&&!['close','snd'].includes(e.target.closest('#sheet [data-a]').dataset.a))return;
   const sy=e.target.closest('[data-say]');if(sy){const ta=document.querySelector('#setf [name=calls]'),lang=document.querySelector('#setf [name=vlang]')?.value;const old=SET;SET=Object.assign({},SET||{},{voice:{lang},calls:parseCalls(ta?ta.value:'')});say([callScore(140),callScore(26),callScore(180),{t:lang==='nl'?'Bert, je hebt 32 nodig':'Bert, you require 32'}],true);SET=old;return}
   const wp=e.target.closest('[data-wipe]');if(wp){const w=wp.dataset.wipe;if(w==='ask')guard('Alle uitslagen wissen is beveiligd.',()=>{$('wipebox').innerHTML='<p style="margin:0 0 8px;font-weight:600">Weet je het zeker? Alle uitslagen en beurten worden gewist.</p><button class="btn red" type="button" data-wipe="yes">Ja, alles wissen</button> <button class="btn ghost" type="button" data-wipe="no">Annuleren</button>'});else if(w==='yes'&&(unlocked||(MODE!=='sb'&&!PWH))){wipeAll();formDirty=false;vBeheer()}else if(w==='no'){$('wipebox').innerHTML='<button class="btn ghost" type="button" data-wipe="ask">Alle uitslagen wissen</button>'}return}
   const dr=e.target.closest('[data-draw]');if(dr){dr.dataset.draw==='go'?doDraw():undoDraw();return}
-  const c=e.target.closest('[data-m]');if(c&&!e.target.closest('#sheet')){openM=+c.dataset.m;typed='';startRef='';askOut=null;confirmAct=null;manual=null;sheet();return}
+  const c=e.target.closest('[data-m]');if(c&&!e.target.closest('#sheet')){openM=+c.dataset.m;typed='';startRef='';askOut=null;confirmAct=null;manual=null;mstats={};sheet();return}
   if(e.target.closest('[data-tv]')){const on=document.body.classList.toggle('tv');try{if(on)document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(x){}vBracket();return}
   const dy=e.target.closest('[data-day]');if(dy){day=dy.dataset.day;vSchema();return}
   const th=e.target.closest('th[data-k]');if(th){const k=th.dataset.k;if(sortK===k)sortD*=-1;else{sortK=k;sortD=k==='nm'||k==='bl'?1:-1}vStats();return}
@@ -804,11 +922,12 @@ document.addEventListener('click',e=>{
   if(a==='ref'){startRef=startRef===b.dataset.r?'':b.dataset.r;sheet();return}
   if(a==='timeup'){timeUp();return}
   if(a==='start'){M[openM]={first:+b.dataset.s,legs:[],rev:d?.rev||0,t0:Date.now(),ref:startRef||''};newLeg(M[openM]);save(openM)}
-  else if(a==='manual'){guard('Een eindstand invoeren zonder counter is beveiligd.',()=>{manual=[0,0];sheet()})}
+  else if(a==='manual'){guard('Een eindstand invoeren zonder counter is beveiligd.',()=>{manual=[0,0];mstats={};sheet()})}
+  else if(a==='medit'){guard('Een uitslag bewerken is beveiligd.',()=>{manual=M[openM].manual.slice();mstats=JSON.parse(JSON.stringify(M[openM].ms||{}));if(!mstats.hf&&Array.isArray(M[openM].hf))mstats.hf=M[openM].hf.map(v=>+v||'');sheet()})}
   else if(a==='reopen'){guard('Een gespeelde wedstrijd heropenen is beveiligd.',()=>{askOut=null;undo()})}
   else if(a==='mm'){const mx=MT[openM].f.sets||MT[openM].f.l,s=+b.dataset.s;manual[s]=Math.max(0,Math.min(mx,manual[s]+v));sheet()}
-  else if(a==='mcancel'){manual=null;sheet()}
-  else if(a==='msave'&&unlocked){const mx=MT[openM].f.sets||MT[openM].f.l;if(Math.max(...manual)!==mx||manual[0]===manual[1]){toast('Eén speler moet precies '+mx+' hebben');return}M[openM]={manual:manual.slice(),legs:[],rev:d?.rev||0};manual=null;save(openM)}
+  else if(a==='mcancel'){manual=null;mstats={};sheet()}
+  else if(a==='msave'&&adminOk()){const mx=MT[openM].f.sets||MT[openM].f.l;if(Math.max(...manual)!==mx||manual[0]===manual[1]){toast('Eén speler moet precies '+mx+' hebben');return}const ms=cleanStats();M[openM]=Object.assign({manual:manual.slice(),legs:[],rev:d?.rev||0},Object.keys(ms).length?{ms}:{});manual=null;mstats={};save(openM)}
   else if(a==='n'){if(typed.length<3){typed=(typed+v).replace(/^0+(?=\d)/,'');sheet()}}
   else if(a==='del'){typed=typed.slice(0,-1);sheet()}
   else if(a==='q'){enter(v)}
@@ -825,13 +944,13 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
   if(openM==null)return;
   if(e.key==='Escape'){openM=null;sheet();return}
-  if(!canW||askOut||locked(openM)||e.target.matches('input'))return;
+  if(ARCH||!canW||askOut||locked(openM)||e.target.matches('input'))return;
   const t=T[openM];if(!t||t.st!=='live')return;
   if(/^\d$/.test(e.key)){if(typed.length<3){typed=(typed+e.key).replace(/^0+(?=\d)/,'');sheet()}}
   else if(e.key==='Backspace'){typed=typed.slice(0,-1);sheet()}
   else if(e.key==='Enter'&&typed!==''){e.preventDefault();enter(+typed)}
 });
-document.addEventListener('input',e=>{if(e.target.closest('#setf'))formDirty=true;if(e.target.id==='npIn')syncPlayers();if(e.target.id==='ndIn')syncDays();if(e.target.id==='q'){q=e.target.value;const pos=e.target.selectionStart;vSchema();const n=$('q');n.focus();n.setSelectionRange(pos,pos)}});
+document.addEventListener('input',e=>{const si=e.target.closest('#sheet input[data-st]');if(si){(mstats[si.dataset.st]=mstats[si.dataset.st]||['',''])[+si.dataset.s]=si.value;return}if(e.target.closest('#setf'))formDirty=true;if(e.target.id==='npIn')syncPlayers();if(e.target.id==='ndIn')syncDays();if(e.target.id==='q'){q=e.target.value;const pos=e.target.selectionStart;vSchema();const n=$('q');n.focus();n.setSelectionRange(pos,pos)}});
 document.addEventListener('submit',async e=>{
   if(e.target.id==='lockf'){e.preventDefault();if(await tryPw('org',$('lki2').value)){if(MODE!=='sb')setUnlocked(true)}else{$('lke').textContent='Onjuist wachtwoord';$('lki2').select()}return}
   if(e.target.id!=='setf')return;
@@ -882,6 +1001,7 @@ async function sbBoot(timer){
   sbc.auth.onAuthStateChange((ev,s)=>applySession(s));
   const refresh=()=>sbLoad().then(()=>{clearTimeout(timer);if($('note').dataset.k==='err'){$('note').dataset.k='';note('')}render()}).catch(e=>{$('note').dataset.k='err';note(sbWhy(e))});
   await refresh();
+  await sbLoadArch();render();
   sbc.channel('mdo-live')
     .on('postgres_changes',{event:'*',schema:'public',table:'matches'},p=>{if(p.eventType==='DELETE'){if(p.old&&p.old.n!=null)delete M[+p.old.n]}else applyMatch(p.new.n,p.new.data);render()})
     .on('postgres_changes',{event:'*',schema:'public',table:'settings'},p=>{if(p.new&&p.new.id==='main')SET=p.new.data||null;render()})
@@ -889,6 +1009,8 @@ async function sbBoot(timer){
   setInterval(()=>{if(document.visibilityState==='visible')refresh()},20000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
 }
+{const V=f=>function(...a){if(!ARCH)return f.apply(this,a);const m=M,st=SET,cw=canW,ca=canAdmin;M=ARCH.matches;SET=ARCH.settings;canW=false;canAdmin=false;try{return f.apply(this,a)}finally{M=m;SET=st;canW=cw;canAdmin=ca}};
+  render=V(render);vSchema=V(vSchema);vStats=V(vStats);vBracket=V(vBracket);lines=V(lines);sheet=V(sheet);vStand=V(vStand);vRegels=V(vRegels);}
 route();
 (async()=>{
   const timer=setTimeout(()=>{$('note').dataset.k='err';note('De gedeelde gegevens zijn nog niet bereikbaar; wat je ziet kan verouderd zijn.')},10000);
@@ -904,6 +1026,7 @@ route();
   if(!db){
     clearTimeout(timer);local=true;canW=true;canAdmin=true;
     try{const s=JSON.parse(localStorage.getItem('mdo-darts')||'null');if(s){M=s.M||{};SET=s.SET||null}}catch(e){}
+    try{ARCHIVES=JSON.parse(localStorage.getItem('mdo-archive')||'[]')||[]}catch(e){ARCHIVES=[]}
     $('note').dataset.k='err';note('Gedeelde opslag is hier niet beschikbaar: uitslagen worden alleen in deze browser bewaard.');render();return;
   }
   try{canAdmin=u?!!(await u.canEdit()):false}catch(e){}
@@ -911,6 +1034,7 @@ route();
   $('tBeheer').hidden=!canAdmin;
   let got=0;const ready=()=>{if(++got>=2){clearTimeout(timer);if($('note').dataset.k==='err'){$('note').dataset.k='';note('')}}};
   db.collection('matches').onSnapshot(s=>{ingest(s);if(!s.metadata.fromCache)ready();render()},e=>{clearTimeout(timer);$('note').dataset.k='err';note('De verbinding met de gedeelde gegevens is verbroken. Laad de pagina opnieuw om weer live te volgen.')});
+  db.collection('archive').onSnapshot(s=>{ARCHIVES=s.docs.map(d=>Object.assign({},JSON.parse(JSON.stringify(d.data())),{id:d.id}));if(view()==='historie')vHist()},e=>{});
   db.doc('settings/main').onSnapshot(s=>{SET=s.exists?JSON.parse(JSON.stringify(s.data())):null;if(!s.metadata.fromCache)ready();render()},e=>{clearTimeout(timer)});
   render();
 })();
